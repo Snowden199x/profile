@@ -76,8 +76,11 @@ export default function Contact() {
                 </button>
             </motion.div>
 
-            <p className="mt-24 text-center font-mono text-sm text-muted">
-            </p>
+            <footer className="mt-24 flex flex-col items-center justify-center gap-3 border-t border-border pt-8 text-center font-mono text-xs uppercase tracking-widest text-muted sm:flex-row sm:gap-6">
+                <span>© {new Date().getFullYear()} Patrick Goco</span>
+                <span>Designed &amp; built with care</span>
+                <a href="#top" className="transition-colors hover:text-accent">Back to top ↑</a>
+            </footer>
         </section>
     );
 }

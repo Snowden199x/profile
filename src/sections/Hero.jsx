@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { profile } from "../data/profile";
 import Counter from "../components/Counter";
-import photo from "../assets/profile.jpeg";
-import wacky from "../assets/wacky.jpg";
+import photo from "../assets/images/profile.jpeg";
+import wacky from "../assets/images/wacky.jpg";
 
 const stats = [
   { value: 4, suffix: "", label: "Projects built" },
@@ -14,7 +14,9 @@ const ease = [0.22, 1, 0.36, 1];
 
 export default function Hero() {
   const ref = useRef(null);
+  const photoRef = useRef(null);
   const [showWacky, setShowWacky] = useState(false);
+  const [photoTilt, setPhotoTilt] = useState({ x: 0, y: 0 });
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -25,6 +27,16 @@ export default function Hero() {
   const infoY = useTransform(scrollYProgress, [0, 1], [0, 60]);
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
+  const movePhotoWithPointer = (event) => {
+    const bounds = photoRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const pointerX = (event.clientX - bounds.left) / bounds.width;
+    const pointerY = (event.clientY - bounds.top) / bounds.height;
+    // Positive rotateY sinks the edge under the pointer horizontally; rotateX
+    // has the opposite sign convention vertically, so invert its pointer map.
+    setPhotoTilt({ x: (pointerX - 0.5) * 22, y: (0.5 - pointerY) * 22 });
+  };
+
   return (
     <section
       id="top"
@@ -32,7 +44,7 @@ export default function Hero() {
       className="mx-auto max-w-6xl px-5 pt-10 pb-20 md:pt-16"
     >
       <div className="flex items-center justify-between font-mono text-sm uppercase tracking-[0.3em]">
-        <span className="text-accent">Full Stack Developer</span>
+        <span className="text-accent">Aspiring Full Stack Developer</span>
         <span className="text-muted">Philippines</span>
       </div>
 
@@ -51,17 +63,26 @@ export default function Hero() {
           animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.35, ease }}
           onMouseEnter={() => setShowWacky(true)}
-          onMouseLeave={() => setShowWacky(false)}
-          onClick={() => setShowWacky((shown) => !shown)}
-          className="group relative mx-auto block w-full max-w-[30rem] cursor-pointer md:mx-0 md:justify-self-end"
+          onMouseLeave={() => { setShowWacky(false); setPhotoTilt({ x: 0, y: 0 }); }}
+          onPointerMove={movePhotoWithPointer}
+          onPointerDown={(event) => { movePhotoWithPointer(event); setShowWacky(true); }}
+          onPointerUp={(event) => { if (event.pointerType !== "mouse") setShowWacky(false); }}
+          onClick={(event) => { if (event.pointerType === "mouse") setShowWacky((shown) => !shown); }}
+          className="group relative mx-auto block w-full max-w-[25rem] cursor-pointer md:mx-0 md:-translate-x-10 md:justify-self-end lg:-translate-x-20"
         >
           <motion.span
             animate={{ y: [0, -8, 0], rotate: [0, 1, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            className="relative block aspect-square overflow-hidden rounded-[2rem] border border-border shadow-2xl transition duration-500 group-hover:scale-[1.035] group-hover:rotate-2"
+            className="portrait-portal relative z-0 block aspect-square"
           >
-            <img src={photo} alt="Patrick Goco portrait" className="absolute inset-0 h-full w-full object-cover object-top grayscale transition duration-700" />
-            <img src={wacky} alt="" aria-hidden="true" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${showWacky ? "scale-100 opacity-100" : "scale-110 opacity-0"}`} />
+            <span
+              ref={photoRef}
+              style={{ transform: `perspective(700px) rotateX(${photoTilt.y}deg) rotateY(${photoTilt.x}deg) scale(${photoTilt.x || photoTilt.y ? 1.045 : 1})`, transformStyle: "preserve-3d" }}
+              className="absolute inset-0 block overflow-hidden rounded-[2rem] border border-border shadow-2xl transition-transform duration-150 ease-out group-hover:shadow-accent/20"
+            >
+              <img src={photo} alt="Patrick Goco portrait" className="absolute inset-0 h-full w-full object-cover object-top grayscale transition duration-700" />
+              <img src={wacky} alt="" aria-hidden="true" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${showWacky ? "scale-100 opacity-100" : "scale-110 opacity-0"}`} />
+            </span>
           </motion.span>
           <span className="absolute bottom-4 right-4 rounded-full border border-border bg-bg/80 px-4 py-2 font-mono text-xs uppercase tracking-widest text-text backdrop-blur">{showWacky ? "Surprise!" : "Hover me"}</span>
         </motion.button>

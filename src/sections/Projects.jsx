@@ -11,7 +11,7 @@ import { lenis } from "../lib/lenis";
 import SectionHeading from "../components/SectionHeading";
 
 // Load all screenshots from src/assets/projects at build time
-const images = import.meta.glob("../assets/projects/*.{png,jpg,jpeg,webp}", {
+const images = import.meta.glob("../assets/images/projects/*.{png,jpg,jpeg,webp}", {
   eager: true,
   import: "default",
 });
@@ -140,6 +140,7 @@ function ProjectsHorizontal() {
     const section = sectionRef.current;
     const kids = trackRef.current?.children;
     if (!section || !kids?.[i] || !shift) return;
+    setActive(i);
     const target = Math.min(kids[i].offsetLeft - kids[0].offsetLeft, shift);
     const sectionTop = section.getBoundingClientRect().top + window.scrollY;
     const y =
@@ -195,7 +196,7 @@ function ProjectsHorizontal() {
                   aria-current={active === i}
                   className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                     active === i
-                      ? "border-accent text-accent"
+                      ? "border-accent bg-accent/10 text-accent ring-1 ring-accent/30"
                       : "border-border text-muted hover:text-text"
                   }`}
                 >
@@ -226,9 +227,9 @@ function ProjectsStatic() {
         title="Things I've built."
         className={headingClass}
       />
-      <div className="mt-8 grid items-start gap-6 md:mt-12 md:grid-cols-2">
+      <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-4 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
         {projects.map((p, i) => (
-          <ProjectCard key={p.slug} project={p} index={i} />
+          <ProjectCard key={p.slug} project={p} index={i} className="w-[86vw] shrink-0 snap-start md:w-auto md:shrink" />
         ))}
       </div>
     </section>
