@@ -2,7 +2,9 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import Navbar from "./components/Navbar";
 import Hero from "./sections/Hero";
+import About from "./sections/About";
 import Projects from "./sections/Projects";
+import Stack from "./sections/Stack";
 
 export default function App() {
   // Smooth scroll (disabled when user prefers reduced motion)
@@ -26,9 +28,11 @@ export default function App() {
       <Navbar />
       <main className="pt-16">
         <Hero />
+        <About />
         <Projects />
+        <Stack />
         {/* Temporary placeholders, replaced one section per branch */}
-        {["about", "stack", "contact"].map((id) => (
+        {["contact"].map((id) => (
           <section
             key={id}
             id={id}

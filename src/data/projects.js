@@ -16,9 +16,11 @@ export const projects = [
   },
   {
     slug: "pettycash",
-    title: "PettyCash",
-    description: "EDIT: one or two lines about what PettyCash does.",
-    tech: ["EDIT", "EDIT"],
+    title: "PockiTrack",
+    imagePosition: "center",
+    description:
+      "Web and mobile app that replaces paper-based petty cash tracking for LSPU-SCC student organizations, with event-based transactions, automatic balances, and receipt uploads.",
+    tech: ["Python", "Flask", "Supabase", "PostgreSQL", "Flutter"],
     links: [
       { label: "GitHub", href: "https://github.com/Snowden199x/PettyCash" },
     ],
@@ -27,17 +29,18 @@ export const projects = [
     slug: "meditrack",
     title: "MediTrack",
     description:
-      "Medical tracking system with a Laravel API, token auth, and a containerized database.",
-    tech: ["Laravel", "Sanctum", "MariaDB", "Docker", "React"],
+      "Barangay-level health monitoring and follow-up system for residents, health workers, and health center staff. Currently in development.",
+    tech: ["Laravel", "React", "TypeScript", "PostgreSQL", "Docker"],
     links: [
       { label: "GitHub", href: "https://github.com/Snowden199x/MediTrack" },
     ],
   },
   {
     slug: "pos",
-    title: "POS System",
-    description: "EDIT: one or two lines about what the POS System does.",
-    tech: ["EDIT", "EDIT"],
+    title: "Twist & Roll POS",
+    description:
+      "Dual-screen point of sale for a small sushi business, replacing sticky-note orders with a touchscreen terminal, a live kitchen display, and Excel sales reports.",
+    tech: ["PHP", "MySQL", "XAMPP", "JavaScript"],
     links: [
       { label: "GitHub", href: "https://github.com/Snowden199x/POS_System" },
     ],

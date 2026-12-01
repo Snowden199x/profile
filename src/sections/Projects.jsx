@@ -35,7 +35,8 @@ function ProjectCard({ project, index }) {
             src={image}
             alt={`${project.title} screenshot`}
             loading="lazy"
-            className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            style={{ objectPosition: project.imagePosition ?? "top" }}
           />
         ) : (
           <div className="flex aspect-[16/10] items-center justify-center font-mono text-sm text-muted">
