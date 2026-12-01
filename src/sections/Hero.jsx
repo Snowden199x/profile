@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { profile } from "../data/profile";
+import { lenis } from "../lib/lenis";
 import Counter from "../components/Counter";
 import photo from "../assets/images/profile.jpeg";
 import wacky from "../assets/images/wacky.jpg";
@@ -35,6 +36,16 @@ export default function Hero() {
     // Positive rotateY sinks the edge under the pointer horizontally; rotateX
     // has the opposite sign convention vertically, so invert its pointer map.
     setPhotoTilt({ x: (pointerX - 0.5) * 22, y: (0.5 - pointerY) * 22 });
+  };
+
+  const goToProjects = (event) => {
+    event.preventDefault();
+    const sections = [...document.querySelectorAll("#projects")];
+    const target = sections.find((section) => section.getClientRects().length);
+    if (!target) return;
+    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64);
+    if (lenis) lenis.scrollTo(y, { immediate: true });
+    else window.scrollTo({ top: y, behavior: "smooth" });
   };
 
   return (
@@ -111,6 +122,7 @@ export default function Hero() {
           >
             <a
               href="#projects"
+              onClick={goToProjects}
               className="rounded-full bg-accent px-7 py-3.5 font-medium text-bg transition-opacity hover:opacity-90"
             >
               View projects

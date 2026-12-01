@@ -3,6 +3,7 @@ import { AnimatePresence } from "motion/react";
 import Lenis from "lenis";
 import { setLenis } from "./lib/lenis";
 import Marquee from "./components/Marquee";
+import { Analytics } from "@vercel/analytics/react";
 import Navbar from "./components/Navbar";
 import Loader from "./components/Loader";
 import RouteProgress from "./components/RouteProgress";
@@ -71,6 +72,7 @@ export default function App() {
         {loading && <Loader onDone={finishLoading} />}
       </AnimatePresence>
 
+      <Analytics />
       {/* Content mounts when the curtain starts lifting, so Hero animates in */}
       {!loading && (
         <>
