@@ -1,5 +1,14 @@
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { projects } from "../data/projects";
+import { lenis } from "../lib/lenis";
+import SectionHeading from "../components/SectionHeading";
 
 // Load all screenshots from src/assets/projects at build time
 const images = import.meta.glob("../assets/projects/*.{png,jpg,jpeg,webp}", {
@@ -11,19 +20,19 @@ const images = import.meta.glob("../assets/projects/*.{png,jpg,jpeg,webp}", {
 const getImage = (slug) =>
   Object.entries(images).find(([path]) => path.includes(`/${slug}.`))?.[1];
 
-function ProjectCard({ project, index }) {
+// Aligns the track start with the page container's left edge
+const TRACK_PAD_LEFT = "max(1.25rem, calc((100vw - 100rem) / 2 + 1.25rem))";
+
+const headingClass = "text-3xl font-semibold tracking-tight md:text-5xl";
+
+function ProjectCard({ project, index, className = "" }) {
   const image = getImage(project.slug);
   const mainLink = project.links[0].href;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, delay: (index % 2) * 0.1, ease: "easeOut" }}
-      className="group overflow-hidden rounded-2xl border border-border transition-colors hover:border-text"
+    <article
+      className={`group overflow-hidden rounded-2xl border border-border transition-colors hover:border-text ${className}`}
     >
-      {/* Clicking the image opens the first repo link */}
       <a
         href={mainLink}
         target="_blank"
@@ -46,21 +55,21 @@ function ProjectCard({ project, index }) {
       </a>
 
       <div className="p-6">
-        <p className="font-mono text-xs text-muted">
+        <p className="font-mono text-sm text-muted">
           {String(index + 1).padStart(2, "0")}
         </p>
-        <h3 className="mt-2 text-xl font-semibold">
+        <h3 className="mt-2 text-2xl font-semibold">
           <a href={mainLink} target="_blank" rel="noreferrer">
             {project.title}
           </a>
         </h3>
-        <p className="mt-3 text-sm text-muted">{project.description}</p>
+        <p className="mt-3 text-base text-muted">{project.description}</p>
 
         <ul className="mt-4 flex flex-wrap gap-2">
           {project.tech.map((t) => (
             <li
               key={t}
-              className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted"
+              className="rounded-full border border-border px-3 py-1 font-mono text-sm text-muted"
             >
               {t}
             </li>
@@ -74,30 +83,149 @@ function ProjectCard({ project, index }) {
               href={l.href}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-accent hover:underline"
+              className="text-base text-accent hover:underline"
             >
               {l.label} ↗
             </a>
           ))}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
-export default function Projects() {
+// Scroll down and the cards travel sideways, buttons jump to each project
+function ProjectsHorizontal() {
+  const sectionRef = useRef(null);
+  const trackRef = useRef(null);
+  const [shift, setShift] = useState(0);
+  const [active, setActive] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+  const x = useTransform(scrollYProgress, [0, 1], [0, -shift]);
+
+  // Measure how far the track must travel
+  useEffect(() => {
+    const measure = () => {
+      if (!trackRef.current) return;
+      setShift(Math.max(trackRef.current.scrollWidth - window.innerWidth, 0));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  // Track which card is closest to the left edge
+  useMotionValueEvent(x, "change", (latest) => {
+    const kids = trackRef.current?.children;
+    if (!kids?.length) return;
+    const origin = kids[0].offsetLeft;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(kids).forEach((kid, i) => {
+      const dist = Math.abs(kid.offsetLeft - origin + latest);
+      if (dist < bestDist) {
+        best = i;
+        bestDist = dist;
+      }
+    });
+    setActive(best);
+  });
+
+  // Scroll the page to the position where card i is aligned
+  const goTo = (i) => {
+    const section = sectionRef.current;
+    const kids = trackRef.current?.children;
+    if (!section || !kids?.[i] || !shift) return;
+    const target = Math.min(kids[i].offsetLeft - kids[0].offsetLeft, shift);
+    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+    const y =
+      sectionTop + (target / shift) * (section.offsetHeight - window.innerHeight);
+    if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+    else window.scrollTo({ top: y, behavior: "smooth" });
+  };
+
+  return (
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="relative"
+      style={{ height: `${projects.length * 90}vh` }}
+    >
+      <div className="sticky top-0 flex h-screen flex-col justify-center gap-8 overflow-hidden pt-16">
+        <div className="mx-auto w-full max-w-6xl px-5">
+          <SectionHeading
+            label="Projects"
+            title="Things I've built."
+            className={headingClass}
+          />
+        </div>
+
+        <motion.div
+          ref={trackRef}
+          style={{ x, paddingLeft: TRACK_PAD_LEFT, paddingRight: "1.25rem" }}
+          className="flex w-max items-start gap-6"
+        >
+          {projects.map((p, i) => (
+            <ProjectCard
+              key={p.slug}
+              project={p}
+              index={i}
+              className="w-[82vw] shrink-0 md:w-[44vw] lg:w-[34vw]"
+            />
+          ))}
+        </motion.div>
+
+        <div className="mx-auto w-full max-w-6xl px-5">
+          <div className="h-px w-full bg-border">
+            <motion.div
+              style={{ scaleX: scrollYProgress, transformOrigin: "left" }}
+              className="h-px bg-accent"
+            />
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-2">
+              {projects.map((p, i) => (
+                <button
+                  key={p.slug}
+                  onClick={() => goTo(i)}
+                  aria-current={active === i}
+                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                    active === i
+                      ? "border-accent text-accent"
+                      : "border-border text-muted hover:text-text"
+                  }`}
+                >
+                  {String(i + 1).padStart(2, "0")} {p.title}
+                </button>
+              ))}
+            </div>
+            <p className="font-mono text-sm text-muted">
+              {String(active + 1).padStart(2, "0")} /{" "}
+              {String(projects.length).padStart(2, "0")}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Fallback for visitors who prefer reduced motion: a normal grid
+function ProjectsStatic() {
   return (
     <section
       id="projects"
       className="mx-auto max-w-6xl scroll-mt-16 px-5 py-24"
     >
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        Projects
-      </p>
-      <h2 className="mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">
-        Things I've built.
-      </h2>
-
+      <SectionHeading
+        label="Projects"
+        title="Things I've built."
+        className={headingClass}
+      />
       <div className="mt-12 grid items-start gap-6 md:grid-cols-2">
         {projects.map((p, i) => (
           <ProjectCard key={p.slug} project={p} index={i} />
@@ -105,4 +233,9 @@ export default function Projects() {
       </div>
     </section>
   );
+}
+
+export default function Projects() {
+  const reduceMotion = useReducedMotion();
+  return reduceMotion ? <ProjectsStatic /> : <ProjectsHorizontal />;
 }

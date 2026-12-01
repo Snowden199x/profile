@@ -1,16 +1,51 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence } from "motion/react";
 import Lenis from "lenis";
+import { setLenis } from "./lib/lenis";
+import Marquee from "./components/Marquee";
 import Navbar from "./components/Navbar";
+import Loader from "./components/Loader";
+import RouteProgress from "./components/RouteProgress";
 import Hero from "./sections/Hero";
 import About from "./sections/About";
 import Projects from "./sections/Projects";
 import Stack from "./sections/Stack";
+import Contact from "./sections/Contact";
+
+// Show the intro once per browser session, skip it for reduced motion
+function shouldShowLoader() {
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
+    return !sessionStorage.getItem("intro-seen");
+  } catch {
+    return true;
+  }
+}
 
 export default function App() {
+  const [loading, setLoading] = useState(shouldShowLoader);
+
+  const finishLoading = useCallback(() => {
+    try {
+      sessionStorage.setItem("intro-seen", "1");
+    } catch {
+      // Storage unavailable, the intro will just show again next visit
+    }
+    setLoading(false);
+  }, []);
+
+  // Lock page scroll while the loader is visible
+  useEffect(() => {
+    document.body.style.overflow = loading ? "hidden" : "";
+  }, [loading]);
+
   // Smooth scroll (disabled when user prefers reduced motion)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis();
+    setLenis(lenis);
     let id;
     const raf = (time) => {
       lenis.raf(time);
@@ -19,29 +54,32 @@ export default function App() {
     id = requestAnimationFrame(raf);
     return () => {
       cancelAnimationFrame(id);
+      setLenis(null);
       lenis.destroy();
     };
   }, []);
 
   return (
     <>
-      <Navbar />
-      <main className="pt-16">
-        <Hero />
-        <About />
-        <Projects />
-        <Stack />
-        {/* Temporary placeholders, replaced one section per branch */}
-        {["contact"].map((id) => (
-          <section
-            key={id}
-            id={id}
-            className="flex h-screen items-center justify-center border-t border-border font-mono text-muted"
-          >
-            {id}
-          </section>
-        ))}
-      </main>
+      <AnimatePresence>
+        {loading && <Loader onDone={finishLoading} />}
+      </AnimatePresence>
+
+      {/* Content mounts when the curtain starts lifting, so Hero animates in */}
+      {!loading && (
+        <>
+          <Navbar />
+          <RouteProgress />
+          <main className="pt-16">
+            <Hero />
+            <Marquee />
+            <About />
+            <Projects />
+            <Stack />
+            <Contact />
+          </main>
+        </>
+      )}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { profile } from "../data/profile";
+import SectionHeading from "../components/SectionHeading";
 
 const facts = [
   {
@@ -17,10 +18,6 @@ export default function About() {
       id="about"
       className="mx-auto max-w-6xl scroll-mt-16 border-t border-border px-5 py-24"
     >
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        About
-      </p>
-
       <div className="mt-6 grid items-start gap-12 md:grid-cols-[1.4fr_1fr]">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -28,9 +25,11 @@ export default function About() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-            Learning by building real systems.
-          </h2>
+          <SectionHeading
+            label="About"
+            title="Learning by building real systems."
+            className="text-3xl font-semibold tracking-tight md:text-5xl"
+          />
           <p className="mt-6 text-muted">
             I'm Patrick John, a 3rd year BSIT student passionate about
             technology and creativity. I keep improving through hands-on

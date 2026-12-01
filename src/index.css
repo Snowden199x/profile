@@ -11,6 +11,17 @@
   --color-text: #ededef;
   --color-muted: #8b8b93;
   --color-accent: #c8f169;
+
+  /* Wider content container: fixes the side whitespace everywhere */
+  --container-6xl: 100rem;
+
+  --animate-marquee: marquee 35s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 html {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { stack } from "../data/stack";
+import SectionHeading from "../components/SectionHeading";
 
 export default function Stack() {
   const [active, setActive] = useState(stack[0].id);
@@ -8,12 +9,11 @@ export default function Stack() {
 
   return (
     <section id="stack" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-24">
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        Stack
-      </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">
-        Tools I work with.
-      </h2>
+      <SectionHeading
+        label="Stack"
+        title="Tools I work with."
+        className="text-3xl font-semibold tracking-tight md:text-5xl"
+      />
 
       {/* Category tabs with a sliding underline */}
       <div
@@ -26,9 +26,8 @@ export default function Stack() {
             role="tab"
             aria-selected={active === s.id}
             onClick={() => setActive(s.id)}
-            className={`relative px-4 py-3 text-sm transition-colors ${
-              active === s.id ? "text-text" : "text-muted hover:text-text"
-            }`}
+            className={`relative px-4 py-3 text-sm transition-colors ${active === s.id ? "text-text" : "text-muted hover:text-text"
+              }`}
           >
             {s.label}
             <span className="ml-2 font-mono text-xs text-muted">
