@@ -63,7 +63,7 @@ export default function Hero() {
             {...fadeUp(0)}
             className="font-mono text-xs uppercase tracking-[0.3em] text-accent"
           >
-            Full Stack Developer
+            Aspiring Full Stack Developer
           </motion.p>
 
           <motion.h1
