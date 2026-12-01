@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useScroll, useSpring } from "motion/react";
+import { lenis } from "../lib/lenis";
 
 const stops = [
   { id: "top", label: "Start" },
@@ -14,19 +15,40 @@ export default function RouteProgress() {
   const { scrollYProgress } = useScroll();
   const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
-  // Highlight the stop whose section is in the middle of the screen
+  // Use the visible element for sections rendered in mobile/desktop variants.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    stops.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
+    const updateActive = () => {
+      const midpoint = window.innerHeight * 0.5;
+      let current = stops[0].id;
+      for (const stop of stops) {
+        const visible = [...document.querySelectorAll(`#${stop.id}`)].find((el) => el.getClientRects().length);
+        if (visible && visible.getBoundingClientRect().top <= midpoint) current = stop.id;
+      }
+      setActive(current);
+    };
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
   }, []);
+
+  const goTo = (event, id) => {
+    event.preventDefault();
+    const targets = [...document.querySelectorAll(`#${id}`)];
+    const target = targets.find((el) => el.getClientRects().length);
+    if (!target) return;
+    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64);
+    setActive(id);
+    document.documentElement.classList.add("is-navigating");
+    window.setTimeout(() => {
+      if (lenis) lenis.scrollTo(y, { immediate: true });
+      else window.scrollTo({ top: y, behavior: "instant" });
+      window.requestAnimationFrame(() => window.setTimeout(() => document.documentElement.classList.remove("is-navigating"), 30));
+    }, 160);
+  };
 
   return (
     <nav
@@ -45,6 +67,7 @@ export default function RouteProgress() {
           <a
             key={s.id}
             href={`#${s.id}`}
+            onClick={(event) => goTo(event, s.id)}
             className="group relative flex items-center gap-4"
           >
             <span

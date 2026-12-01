@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { lenis } from "../lib/lenis";
 
 const links = [
   { label: "About", href: "#about" },
@@ -18,10 +19,25 @@ export default function Navbar() {
     localStorage.setItem("portfolio-theme", next ? "light" : "dark");
   };
 
+  const navigate = (event, href) => {
+    const matches = [...document.querySelectorAll(href)];
+    const target = matches.find((element) => element.getClientRects().length) || matches[0];
+    if (!target) return;
+    event.preventDefault();
+    setOpen(false);
+    const destination = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64);
+    document.documentElement.classList.add("is-navigating");
+    window.setTimeout(() => {
+      if (lenis) lenis.scrollTo(destination, { immediate: true });
+      else window.scrollTo({ top: destination, behavior: "instant" });
+      window.requestAnimationFrame(() => window.setTimeout(() => document.documentElement.classList.remove("is-navigating"), 30));
+    }, 160);
+  };
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-bg/80 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <a href="#top" className="font-mono text-sm tracking-widest">
+      <nav className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
+        <a href="#top" onClick={(event) => navigate(event, "#top")} className="font-mono text-sm tracking-widest">
           PJG<span className="text-accent">.</span>
         </a>
 
@@ -30,6 +46,7 @@ export default function Navbar() {
             <li key={l.href}>
               <a
                 href={l.href}
+                onClick={(event) => navigate(event, l.href)}
                 className="text-sm text-muted transition-colors hover:text-text"
               >
                 {l.label}
@@ -38,10 +55,11 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
-        <button onClick={toggleTheme} aria-label="Toggle color theme" className="rounded-full border border-border px-3 py-2 text-sm text-muted hover:text-text">{light ? "☾" : "☼"}</button>
+        <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+        <button onClick={toggleTheme} aria-label="Toggle color theme" className="rounded-full border border-border px-2.5 py-2 text-sm text-muted hover:text-text sm:px-3">{light ? "☾" : "☼"}</button>
         <a
           href="#contact"
+          onClick={(event) => navigate(event, "#contact")}
           className="hidden rounded-full border border-accent px-4 py-2 text-sm text-accent transition-colors hover:bg-accent hover:text-bg sm:inline-block"
         >
           Let's talk
@@ -49,7 +67,7 @@ export default function Navbar() {
         </div>
 
         <button
-          className="font-mono text-sm md:hidden"
+          className="shrink-0 whitespace-nowrap rounded-full border border-border px-3 py-2 font-mono text-xs md:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
           aria-expanded={open}
@@ -64,7 +82,7 @@ export default function Navbar() {
             <li key={l.href}>
               <a
                 href={l.href}
-                onClick={() => setOpen(false)}
+                onClick={(event) => navigate(event, l.href)}
                 className="text-muted hover:text-text"
               >
                 {l.label}

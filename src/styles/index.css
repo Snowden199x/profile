@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-bg: #0a0a0b;
+  --color-surface: #111113;
+  --color-border: #26262b;
+  --color-text: #ededef;
+  --color-muted: #8b8b93;
+  --color-accent: #c8f169;
+
+  /* Wider content container: fixes the side whitespace everywhere */
+  --container-6xl: 100rem;
+
+  --animate-marquee: marquee 35s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+html[data-theme="light"] {
+  --color-bg: #f5f1e8;
+  --color-surface: #fffdf7;
+  --color-border: #d8d0bf;
+  --color-text: #24231f;
+  --color-muted: #777267;
+  --color-accent: #bf572e;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  scroll-behavior: auto;
+  transition: background-color 450ms ease, color 450ms ease;
+}
+
+body, header, section, article, button, a, li, footer {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 350ms;
+  transition-timing-function: ease;
+}
+
+main {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+html.is-navigating main {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+html[data-theme="dark"] body {
+  position: relative;
+  isolation: isolate;
+}
+
+html[data-theme="dark"] body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  width: 0;
+  aspect-ratio: 1;
+  top: 48%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+@keyframes portal-turn {
+  to { rotate: 360deg; }
+}
+
+@keyframes portal-breathe {
+  50% { opacity: 0.95; scale: 1.018; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] body::before { animation: none; }
+}
+
+html[data-theme="dark"] .portrait-portal::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -3%;
+  border-radius: 2.5rem;
+  border: 1px solid rgba(154,255,100,.48);
+  background: linear-gradient(145deg, rgba(119,255,78,.10), rgba(26,74,31,.04) 55%, rgba(154,255,100,.12));
+  box-shadow: 0 0 10px rgba(101,255,68,.22);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}

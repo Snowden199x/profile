@@ -39,6 +39,12 @@ export default function About() {
             I build full stack projects with Laravel, Flutter, React, and
             Node.js, and I'm learning Docker and CI/CD by shipping them.
           </p>
+          <p className="mt-4 text-muted">
+            I enjoy taking an idea from an early sketch to a working product,
+            then refining the details that make it clearer and easier to use.
+            My goal is to keep growing as a developer while building practical
+            tools that solve real problems.
+          </p>
         </motion.div>
 
         <motion.dl
