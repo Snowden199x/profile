@@ -34,7 +34,7 @@ export default function Contact() {
             className="mx-auto max-w-6xl scroll-mt-16 border-t border-border px-5 pt-24 pb-10"
         >
             <motion.div
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 1, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
