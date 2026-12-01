@@ -27,6 +27,12 @@ function shouldShowLoader() {
 export default function App() {
   const [loading, setLoading] = useState(shouldShowLoader);
 
+  useEffect(() => {
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark";
+    } catch { document.documentElement.dataset.theme = "dark"; }
+  }, []);
+
   const finishLoading = useCallback(() => {
     try {
       sessionStorage.setItem("intro-seen", "1");

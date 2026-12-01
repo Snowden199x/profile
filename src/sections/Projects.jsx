@@ -153,9 +153,9 @@ function ProjectsHorizontal() {
       id="projects"
       ref={sectionRef}
       className="relative"
-      style={{ height: `${projects.length * 90}vh` }}
+      style={{ height: `${projects.length * 78}vh` }}
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-center gap-8 overflow-hidden pt-16">
+      <div className="sticky top-0 flex h-screen flex-col justify-center gap-4 overflow-hidden pt-16 pb-5">
         <div className="mx-auto w-full max-w-6xl px-5">
           <SectionHeading
             label="Projects"
@@ -186,14 +186,14 @@ function ProjectsHorizontal() {
               className="h-px bg-accent"
             />
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {projects.map((p, i) => (
                 <button
                   key={p.slug}
                   onClick={() => goTo(i)}
                   aria-current={active === i}
-                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                     active === i
                       ? "border-accent text-accent"
                       : "border-border text-muted hover:text-text"
@@ -219,14 +219,14 @@ function ProjectsStatic() {
   return (
     <section
       id="projects"
-      className="mx-auto max-w-6xl scroll-mt-16 px-5 py-24"
+      className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 md:py-24"
     >
       <SectionHeading
         label="Projects"
         title="Things I've built."
         className={headingClass}
       />
-      <div className="mt-12 grid items-start gap-6 md:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 md:mt-12 md:grid-cols-2">
         {projects.map((p, i) => (
           <ProjectCard key={p.slug} project={p} index={i} />
         ))}
@@ -237,5 +237,5 @@ function ProjectsStatic() {
 
 export default function Projects() {
   const reduceMotion = useReducedMotion();
-  return reduceMotion ? <ProjectsStatic /> : <ProjectsHorizontal />;
+  return reduceMotion ? <ProjectsStatic /> : <><div className="md:hidden"><ProjectsStatic /></div><div className="hidden md:block"><ProjectsHorizontal /></div></>;
 }

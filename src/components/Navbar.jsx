@@ -9,6 +9,14 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [light, setLight] = useState(() => localStorage.getItem("portfolio-theme") === "light");
+
+  const toggleTheme = () => {
+    const next = !light;
+    setLight(next);
+    document.documentElement.dataset.theme = next ? "light" : "dark";
+    localStorage.setItem("portfolio-theme", next ? "light" : "dark");
+  };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-bg/80 backdrop-blur">
@@ -30,12 +38,15 @@ export default function Navbar() {
           ))}
         </ul>
 
+        <div className="flex items-center gap-2">
+        <button onClick={toggleTheme} aria-label="Toggle color theme" className="rounded-full border border-border px-3 py-2 text-sm text-muted hover:text-text">{light ? "☾" : "☼"}</button>
         <a
           href="#contact"
-          className="hidden rounded-full border border-accent px-4 py-2 text-sm text-accent transition-colors hover:bg-accent hover:text-bg md:inline-block"
+          className="hidden rounded-full border border-accent px-4 py-2 text-sm text-accent transition-colors hover:bg-accent hover:text-bg sm:inline-block"
         >
           Let's talk
         </a>
+        </div>
 
         <button
           className="font-mono text-sm md:hidden"
