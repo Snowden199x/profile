@@ -1,8 +1,9 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { profile } from "../data/profile";
 import Counter from "../components/Counter";
 import photo from "../assets/profile.jpeg";
+import wacky from "../assets/wacky.jpg";
 
 const stats = [
   { value: 4, suffix: "", label: "Projects built" },
@@ -13,6 +14,7 @@ const ease = [0.22, 1, 0.36, 1];
 
 export default function Hero() {
   const ref = useRef(null);
+  const [showWacky, setShowWacky] = useState(false);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -34,39 +36,36 @@ export default function Hero() {
         <span className="text-muted">Philippines</span>
       </div>
 
-      <motion.h1
-        style={{ y: titleY, opacity: fade }}
-        className="mt-8 text-[clamp(4rem,17vw,17rem)] leading-[0.85] font-semibold tracking-tighter uppercase"
-      >
-        <span className="block overflow-hidden pb-[0.05em]">
+      <div className="mt-8 grid items-center gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-12">
+        <motion.h1
+          style={{ y: titleY, opacity: fade }}
+          className="text-[clamp(4.5rem,13vw,12rem)] leading-[0.82] font-semibold tracking-tighter uppercase"
+        >
+          <span className="block overflow-hidden pb-[0.08em]"><motion.span className="block" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.9, ease }}>Patrick</motion.span></span>
+          <span className="block overflow-hidden pb-[0.08em]"><motion.span className="block" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.1, ease }}>Goco</motion.span></span>
+        </motion.h1>
+        <motion.button
+          type="button"
+          aria-label={showWacky ? "Show portrait" : "Show surprise photo"}
+          initial={{ opacity: 0, x: 60, rotate: 4, scale: 0.88 }}
+          animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+          transition={{ duration: 0.9, delay: 0.35, ease }}
+          onMouseEnter={() => setShowWacky(true)}
+          onMouseLeave={() => setShowWacky(false)}
+          onClick={() => setShowWacky((shown) => !shown)}
+          className="group relative mx-auto block w-full max-w-[30rem] cursor-pointer md:mx-0 md:justify-self-end"
+        >
           <motion.span
-            className="block"
-            initial={{ y: "105%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.9, ease }}
+            animate={{ y: [0, -8, 0], rotate: [0, 1, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            className="relative block aspect-square overflow-hidden rounded-[2rem] border border-border shadow-2xl transition duration-500 group-hover:scale-[1.035] group-hover:rotate-2"
           >
-            Patrick
+            <img src={photo} alt="Patrick Goco portrait" className="absolute inset-0 h-full w-full object-cover object-top grayscale transition duration-700" />
+            <img src={wacky} alt="" aria-hidden="true" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${showWacky ? "scale-100 opacity-100" : "scale-110 opacity-0"}`} />
           </motion.span>
-        </span>
-        <span className="block overflow-hidden pb-[0.05em]">
-          <motion.span
-            className="flex items-center gap-[0.15em]"
-            initial={{ y: "105%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.9, delay: 0.1, ease }}
-          >
-            {/* Photo sits inside the headline as a pill */}
-            <span className="inline-block h-[0.72em] w-[1.3em] overflow-hidden rounded-full border border-border">
-              <img
-                src={photo}
-                alt={profile.name}
-                className="h-full w-full object-cover object-top grayscale transition duration-500 hover:grayscale-0"
-              />
-            </span>
-            Goco
-          </motion.span>
-        </span>
-      </motion.h1>
+          <span className="absolute bottom-4 right-4 rounded-full border border-border bg-bg/80 px-4 py-2 font-mono text-xs uppercase tracking-widest text-text backdrop-blur">{showWacky ? "Surprise!" : "Hover me"}</span>
+        </motion.button>
+      </div>
 
       <motion.div
         style={{ y: infoY }}
