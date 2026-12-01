@@ -1,15 +1,31 @@
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 
 // Section label + heading where each word slides up from a mask
 export default function SectionHeading({ label, title, className = "" }) {
   const words = title.split(" ");
+  const headingRef = useRef(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const checkPosition = () => {
+      const bounds = headingRef.current?.getBoundingClientRect();
+      if (bounds && bounds.top < window.innerHeight * 0.9) setRevealed(true);
+    };
+    checkPosition();
+    window.addEventListener("scroll", checkPosition, { passive: true });
+    window.addEventListener("resize", checkPosition);
+    return () => {
+      window.removeEventListener("scroll", checkPosition);
+      window.removeEventListener("resize", checkPosition);
+    };
+  }, []);
 
   return (
-    <div>
+    <div ref={headingRef}>
       <motion.p
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 1 }}
         className="font-mono text-sm uppercase tracking-[0.3em] text-accent"
       >
         {label}
@@ -25,8 +41,7 @@ export default function SectionHeading({ label, title, className = "" }) {
             <motion.span
               className="inline-block"
               initial={{ y: "110%" }}
-              whileInView={{ y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
+              animate={revealed ? { y: 0 } : { y: "110%" }}
               transition={{
                 duration: 0.7,
                 delay: i * 0.06,

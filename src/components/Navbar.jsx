@@ -38,7 +38,7 @@ export default function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-bg/80 backdrop-blur">
       <nav className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
         <a href="#top" onClick={(event) => navigate(event, "#top")} className="font-mono text-sm tracking-widest">
-          PJG<span className="text-accent">.</span>
+          <img src="/logo.png" alt="PJG" className="h-9 w-9 object-contain" />
         </a>
 
         <ul className="hidden gap-8 md:flex">
